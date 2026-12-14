@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Para ti ❤️</title>
+  <style>
+    /* Estilos generales y estética Liquid Glass oscura */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #2d1138 0%, #15081f 60%, #09030f 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .glass-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.45s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 77, 109, 0.25);
+      border: 1px solid rgba(255, 143, 163, 0.4);
+      color: #ffb3c6;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #ffb3c6;
+      margin-bottom: 6px;
+    }
+
+    p.sub {
+      font-size: 0.88rem;
+      color: #f2d5dc;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    /* ================= NIVEL 1: PUPILETRAS 10x10 ================= */
+    .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .word-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe5ec;
+      transition: all 0.25s;
+    }
+
+    .word-tag.found {
+      background: #ff4d6d;
+      color: #fff;
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    #word-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 8px;
+      border-radius: 16px;
+      touch-action: none;
+      margin-bottom: 14px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .cell.selecting {
+      background: #ffd166;
+      color: #2b1020;
+      transform: scale(1.08);
+    }
+
+    .cell.found {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 77, 109, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
+    }
+
+    /* ================= NIVEL 2: ROMPECABEZAS CLÁSICO (TABLERO + BANDEJA) ================= */
+    #puzzle-board {
+      width: 264px;
+      height: 264px;
+      margin: 0 auto 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255, 179, 198, 0.35);
+    }
+
+    .board-slot {
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255, 179, 198, 0.45);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+      overflow: hidden;
+    }
+
+    .board-slot.drag-over {
+      background: rgba(255, 209, 102, 0.25);
+      border-color: #ffd166;
+      transform: scale(1.03);
+    }
+
+    .board-slot.filled {
+      border: none;
+      background-size: 252px 252px;
+      cursor: default;
+      animation: snapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #pieces-tray {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 92px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 10px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .tray-piece {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      background-size: 204px 204px;
+      cursor: grab;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      border: 2px solid transparent;
+      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+      touch-action: none;
+    }
+
+    .tray-piece:active {
+      cursor: grabbing;
+    }
+
+    .tray-piece.selected {
+      border-color: #ffd166;
+      transform: scale(1.1);
+      box-shadow: 0 0 16px rgba(255, 209, 102, 0.7);
+    }
+
+    .shake {
+      animation: shakeAnim 0.32s ease;
+    }
+
+    @keyframes snapIn {
+      0% { transform: scale(1.15); filter: brightness(1.3); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* ================= FINAL: SOBRE SELLADO Y CARTA ================= */
+    .envelope-box {
+      width: 190px;
+      height: 125px;
+      margin: 18px auto 12px;
+      background: linear-gradient(145deg, #fff0f3, #ffccd5);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s;
+    }
+
+    .envelope-box:hover {
+      transform: scale(1.05) rotate(-2deg);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 95px solid transparent;
+      border-right: 95px solid transparent;
+      border-top: 68px solid #ffb3c6;
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      background: #c9184a;
+      border-radius: 50%;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      box-shadow: 0 4px 12px rgba(201, 24, 74, 0.6);
+      animation: pulse 1.5s infinite;
+    }
+
+    .letter-paper {
+      background: rgba(255, 245, 247, 0.96);
+      color: #2b1020;
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: left;
+      max-height: 70vh;
+      overflow-y: auto;
+      box-shadow: inset 0 0 20px rgba(255, 179, 198, 0.35);
+    }
+
+    .letter-paper h2 {
+      font-size: 1.25rem;
+      color: #c9184a;
+      margin-bottom: 12px;
+    }
+
+    .letter-paper .body-text {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      white-space: pre-line;
+      color: #3a182b;
+    }
+
+    .letter-paper .sign {
+      margin-top: 16px;
+      text-align: right;
+      font-weight: 700;
+      color: #c9184a;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NIVEL 1: PUPILETRAS -->
+  <div class="glass-box" id="stage-1">
+    <span class="badge">Nivel 1 de 2 ✨</span>
+    <h1>Pupiletras para ti 💖</h1>
+    <p class="sub">Desliza tu dedo o mouse sobre las letras para encontrar estas palabritas:</p>
+    <div class="word-list" id="word-tags"></div>
+    <div id="word-grid"></div>
+    <div class="btn-row">
+      <button class="btn btn-sec" id="hint-btn">Pista 💡</button>
+    </div>
+  </div>
+
+  <!-- NIVEL 2: ROMPECABEZAS -->
+  <div class="glass-box hidden" id="stage-2">
+    <span class="badge">Nivel 2 de 2 🧩</span>
+    <h1>Arma nuestra foto 💕</h1>
+    <p class="sub">Arrastra cada pieza (o tócala y luego toca su casilla) para armar la imagen:</p>
+    <div id="puzzle-board"></div>
+    <div id="pieces-tray"></div>
+    <div class="btn-row">
+      <button class="btn btn-sec" id="preview-img-btn">Ver números guía 👀</button>
+    </div>
+  </div>
+
+  <!-- FINAL 1: SOBRE SELLADO -->
+  <div class="glass-box hidden" id="stage-envelope">
+    <span class="badge">¡Completado! 🎉</span>
+    <h1>¡Lo lograste, amorshito! ❤️</h1>
+    <p class="sub">Superaste los dos retos. Toca el sello del sobre para leer tu carta:</p>
+    <div class="envelope-box" id="open-envelope" title="Toca para abrir">
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">❤️</div>
+    </div>
+  </div>
+
+  <!-- FINAL 2: CARTA DESPLEGADA -->
+  <div class="glass-box hidden" id="stage-letter">
+    <div class="letter-paper">
+      <h2 id="l-title"></h2>
+      <div class="body-text" id="l-body"></div>
+      <div class="sign" id="l-sign"></div>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // CONFIGURACIÓN RÁPIDA (Edita aquí tus datos y textos)
+    // ========================================================
+    const CONFIG = {
+      palabras: [
+        { label: "AMORSHITO", clean: "AMORSHITO" },
+        { label: "SOLECITO", clean: "SOLECITO" },
+        { label: "CARIÑO", clean: "CARIÑO" },
+        { label: "TEAMO", clean: "TEAMO" },
+        { label: "BEBE", clean: "BEBE" },
+        { label: "PRINCESITA", clean: "PRINCESITA" },
+        { label: "SOLOMIA", clean: "SOLOMIA" },
+        { label: "TEADORO", clean: "TEADORO" },
+        { label: "CHIQUITA", clean: "CHIQUITA" }
+      ],
+
+      // Enlace directo de tu foto para el rompecabezas
+      imagenRompecabezas: "https://i.postimg.cc/K8hP6Pn1/Whats-App-Image-2026-12-13-at-7-41-21-PM.jpg",
+
+      // Contenido de la cartita final
+      carta: {
+        titulo: "Para mi princesita hermosha ❤️",
+        cuerpo: `Quise hacerte este pequeño jueguito con algunas de las palabritas que más me gusta decirte porque cada una me recuerda lo especial que eres para miii, TE AMO MI VIDAA.
+
+Gracias por ser mi solecito, mi cariño y mi persona favorita en el mundo. No importa qué tan ocupado esté el día, pensar en ti siempre me saca una sonrisa, me gusta tenerte aqui junto a mi, me agradas amor me gustas y por dioss eres tan perfecta que me doleria mucho llegar a perderte, te amo mi vida animooo hagamos las cosas de la mejor manera y siempre positivos, vamosh por una semana hermosa y demasiada bonita, I love you, darling; I want to be with you for the rest of my life..`,
+        firma: "Te adoro muchísimoooo, tu noviecitooo pro 💖"
+      }
+    };
+    // ========================================================
+
+    /* ---------------- LÓGICA NIVEL 1: PUPILETRAS 10x10 ---------------- */
+    const SIZE = 10;
+    let grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(''));
+    let placedWords = [];
+    let foundSet = new Set();
+
+    function buildWordSearch() {
+      let success = false;
+      while (!success) {
+        grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(''));
+        placedWords = [];
+        const sorted = [...CONFIG.palabras].sort((a, b) => b.clean.length - a.clean.length);
+        let allPlaced = true;
+
+        for (const item of sorted) {
+          const word = item.clean;
+          let placed = false;
+          let attempts = 0;
+
+          while (!placed && attempts < 300) {
+            attempts++;
+            const dir = Math.random() < 0.5 ? 'H' : 'V';
+            const r = dir === 'H' ? Math.floor(Math.random() * SIZE) : Math.floor(Math.random() * (SIZE - word.length + 1));
+            const c = dir === 'V' ? Math.floor(Math.random() * SIZE) : Math.floor(Math.random() * (SIZE - word.length + 1));
+
+            let fits = true;
+            const coords = [];
+            for (let i = 0; i < word.length; i++) {
+              const nr = dir === 'V' ? r + i : r;
+              const nc = dir === 'H' ? c + i : c;
+              if (grid[nr][nc] !== '' && grid[nr][nc] !== word[i]) {
+                fits = false;
+                break;
+              }
+              coords.push({ r: nr, c: nc });
+            }
+
+            if (fits) {
+              coords.forEach((pos, idx) => { grid[pos.r][pos.c] = word[idx]; });
+              placedWords.push({ ...item, coords });
+              placed = true;
+            }
+          }
+
+          if (!placed) {
+            allPlaced = false;
+            break;
+          }
+        }
+        if (allPlaced) success = true;
+      }
+
+      const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] === '') {
+            grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
+          }
+        }
+      }
+    }
+
+    buildWordSearch();
+
+    const tagsEl = document.getElementById('word-tags');
+    CONFIG.palabras.forEach(p => {
+      const span = document.createElement('span');
+      span.className = 'word-tag';
+      span.id = 'tag-' + p.clean;
+      span.textContent = p.label;
+      tagsEl.appendChild(span);
+    });
+
+    const gridEl = document.getElementById('word-grid');
+    const cellEls = [];
+    for (let r = 0; r < SIZE; r++) {
+      cellEls[r] = [];
+      for (let c = 0; c < SIZE; c++) {
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.textContent = grid[r][c];
+        div.dataset.r = r;
+        div.dataset.c = c;
+        gridEl.appendChild(div);
+        cellEls[r][c] = div;
+      }
+    }
+
+    let isDragging = false;
+    let startCell = null;
+    let currentLine = [];
+
+    function getLineCells(r1, c1, r2, c2) {
+      const cells = [];
+      if (r1 === r2) {
+        const minC = Math.min(c1, c2), maxC = Math.max(c1, c2);
+        for (let c = minC; c <= maxC; c++) cells.push({ r: r1, c });
+      } else if (c1 === c2) {
+        const minR = Math.min(r1, r2), maxR = Math.max(r1, r2);
+        for (let r = minR; r <= maxR; r++) cells.push({ r, c: c1 });
+      }
+      return cells;
+    }
+
+    function clearSelecting() {
+      document.querySelectorAll('.cell.selecting').forEach(el => el.classList.remove('selecting'));
+    }
+
+    function handleMove(clientX, clientY) {
+      if (!isDragging || !startCell) return;
+      const target = document.elementFromPoint(clientX, clientY);
+      if (!target || !target.classList.contains('cell')) return;
+      const r2 = parseInt(target.dataset.r, 10);
+      const c2 = parseInt(target.dataset.c, 10);
+      clearSelecting();
+      currentLine = getLineCells(startCell.r, startCell.c, r2, c2);
+      currentLine.forEach(pos => cellEls[pos.r][pos.c].classList.add('selecting'));
+    }
+
+    function finishSelection() {
+      if (!isDragging) return;
+      isDragging = false;
+      clearSelecting();
+
+      if (currentLine.length > 1) {
+        const selectedWord = currentLine.map(pos => grid[pos.r][pos.c]).join('');
+        const reversedWord = selectedWord.split('').reverse().join('');
+
+        const match = placedWords.find(w =>
+          !foundSet.has(w.clean) && (w.clean === selectedWord || w.clean === reversedWord)
+        );
+
+        if (match) {
+          foundSet.add(match.clean);
+          match.coords.forEach(pos => cellEls[pos.r][pos.c].classList.add('found'));
+          document.getElementById('tag-' + match.clean).classList.add('found');
+
+          if (foundSet.size === placedWords.length) {
+            setTimeout(() => {
+              document.getElementById('stage-1').classList.add('hidden');
+              document.getElementById('stage-2').classList.remove('hidden');
+            }, 650);
+          }
+        }
+      }
+      startCell = null;
+      currentLine = [];
+    }
+
+    gridEl.addEventListener('pointerdown', (e) => {
+      if (!e.target.classList.contains('cell')) return;
+      isDragging = true;
+      startCell = { r: parseInt(e.target.dataset.r, 10), c: parseInt(e.target.dataset.c, 10) };
+      currentLine = [startCell];
+      e.target.classList.add('selecting');
+    });
+
+    window.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
+    window.addEventListener('pointerup', finishSelection);
+
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      const missing = placedWords.find(w => !foundSet.has(w.clean));
+      if (missing) {
+        const first = missing.coords[0];
+        const el = cellEls[first.r][first.c];
+        el.classList.add('selecting');
+        setTimeout(() => el.classList.remove('selecting'), 900);
+      }
+    });
+
+    /* ---------------- LÓGICA NIVEL 2: ROMPECABEZAS CLÁSICO 3x3 ---------------- */
+    const boardEl = document.getElementById('puzzle-board');
+    const trayEl = document.getElementById('pieces-tray');
+    let placedSlots = Array(9).fill(false);
+    let trayPieces = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
+    let selectedPieceId = null;
+    let showGuide = false;
+
+    function tryPlacePiece(pieceId, slotIdx, slotDomEl) {
+      if (pieceId === null || placedSlots[slotIdx]) return;
+
+      if (pieceId === slotIdx) {
+        placedSlots[slotIdx] = true;
+        trayPieces = trayPieces.filter(id => id !== pieceId);
+        selectedPieceId = null;
+        renderClassicPuzzle();
+
+        if (placedSlots.every(Boolean)) {
+          setTimeout(() => {
+            document.getElementById('stage-2').classList.add('hidden');
+            document.getElementById('stage-envelope').classList.remove('hidden');
+          }, 600);
+        }
+      } else {
+        slotDomEl.classList.remove('shake');
+        void slotDomEl.offsetWidth;
+        slotDomEl.classList.add('shake');
+      }
+    }
+
+    function renderClassicPuzzle() {
+      boardEl.innerHTML = '';
+      for (let i = 0; i < 9; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'board-slot' + (placedSlots[i] ? ' filled' : '');
+        slot.dataset.slot = i;
+
+        if (placedSlots[i]) {
+          const r = Math.floor(i / 3);
+          const c = i % 3;
+          slot.style.backgroundImage = `url("${CONFIG.imagenRompecabezas}")`;
+          slot.style.backgroundPosition = `-${c * 84}px -${r * 84}px`;
+        } else {
+          if (showGuide) slot.textContent = i + 1;
+
+          slot.addEventListener('click', () => {
+            if (selectedPieceId !== null) {
+              tryPlacePiece(selectedPieceId, i, slot);
+            }
+          });
+
+          slot.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            slot.classList.add('drag-over');
+          });
+          slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+          slot.addEventListener('drop', (e) => {
+            e.preventDefault();
+            slot.classList.remove('drag-over');
+            const draggedId = parseInt(e.dataTransfer.getData('text/plain'), 10);
+            tryPlacePiece(draggedId, i, slot);
+          });
+        }
+
+        boardEl.appendChild(slot);
+      }
+
+      trayEl.innerHTML = '';
+      trayPieces.forEach((pieceId) => {
+        const piece = document.createElement('div');
+        piece.className = 'tray-piece' + (selectedPieceId === pieceId ? ' selected' : '');
+        piece.draggable = true;
+        const r = Math.floor(pieceId / 3);
+        const c = pieceId % 3;
+        piece.style.backgroundImage = `url("${CONFIG.imagenRompecabezas}")`;
+        piece.style.backgroundPosition = `-${c * 68}px -${r * 68}px`;
+
+        piece.addEventListener('click', () => {
+          selectedPieceId = (selectedPieceId === pieceId) ? null : pieceId;
+          renderClassicPuzzle();
+        });
+
+        piece.addEventListener('dragstart', (e) => {
+          selectedPieceId = pieceId;
+          e.dataTransfer.setData('text/plain', pieceId.toString());
+        });
+
+        piece.addEventListener('touchend', (e) => {
+          const touch = e.changedTouches[0];
+          if (!touch) return;
+          const dropTarget = document.elementFromPoint(touch.clientX, touch.clientY);
+          if (dropTarget && dropTarget.classList.contains('board-slot')) {
+            const targetSlot = parseInt(dropTarget.dataset.slot, 10);
+            tryPlacePiece(pieceId, targetSlot, dropTarget);
+          }
+        });
+
+        trayEl.appendChild(piece);
+      });
+    }
+
+    renderClassicPuzzle();
+
+    document.getElementById('preview-img-btn').addEventListener('click', () => {
+      showGuide = !showGuide;
+      document.getElementById('preview-img-btn').textContent = showGuide
+        ? 'Ocultar números guía 🙈'
+        : 'Ver números guía 👀';
+      renderClassicPuzzle();
+    });
+
+    /* ---------------- ETAPA FINAL: ABRIR SOBRE Y CARTA ---------------- */
+    document.getElementById('open-envelope').addEventListener('click', () => {
+      document.getElementById('stage-envelope').classList.add('hidden');
+      document.getElementById('l-title').textContent = CONFIG.carta.titulo;
+      document.getElementById('l-body').textContent = CONFIG.carta.cuerpo;
+      document.getElementById('l-sign').textContent = CONFIG.carta.firma;
+      document.getElementById('stage-letter').classList.remove('hidden');
+    });
